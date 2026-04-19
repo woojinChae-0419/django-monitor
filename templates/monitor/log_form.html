@@ -1,0 +1,33 @@
+<!-- templates/monitor/log_form.html -->
+{% extends 'base.html' %}
+{% block title %}{{ title }} - Monitor{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="{% url 'log_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="text-light mb-0">{{ title }}</h4>
+</div>
+<div class="card p-4" style="max-width:600px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle"></i>
+      상태는 CPU/메모리 값에 따라 자동 판정됩니다.
+      (위험: ≥90%, 경고: ≥70%, 정상: 미만)
+    </div>
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label small text-secondary">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <div class="text-danger small mt-1">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">저장</button>
+      <a href="{% url 'log_list' %}" class="btn btn-outline-secondary">취소</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

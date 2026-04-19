@@ -1,0 +1,94 @@
+<!-- templates/monitor/log_list.html -->
+{% extends 'base.html' %}
+{% block title %}로그 목록 - Monitor{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="text-light mb-0"><i class="bi bi-list-ul"></i> 로그 목록</h4>
+  <a href="{% url 'log_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> 로그 추가
+  </a>
+</div>
+
+<!-- 필터 -->
+<div class="card mb-4 p-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small text-secondary">장비</label>
+      <select name="device" class="form-select form-select-sm">
+        <option value="">전체</option>
+        {% for d in devices %}
+          <option value="{{ d.id }}" {% if filters.device == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">상태</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">전체</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">시작일</label>
+      <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">종료일</label>
+      <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">검색어</label>
+      <input type="text" name="keyword" class="form-control form-control-sm" placeholder="장비명/메모" value="{{ filters.keyword }}">
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-outline-info btn-sm w-100">검색</button>
+    </div>
+  </form>
+</div>
+
+<!-- 테이블 -->
+<div class="card p-3">
+  <table class="table table-hover table-sm">
+    <thead><tr>
+      <th>#</th><th>장비</th><th>CPU %</th><th>MEM %</th><th>상태</th><th>메모</th><th>기록시각</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for log in logs %}
+      <tr>
+        <td class="text-secondary small">{{ log.id }}</td>
+        <td>{{ log.device.name }}</td>
+        <td>
+          <div class="progress" style="height:16px;width:80px">
+            <div class="progress-bar {% if log.cpu_usage >= 90 %}bg-danger{% elif log.cpu_usage >= 70 %}bg-warning{% else %}bg-success{% endif %}"
+                 style="width:{{ log.cpu_usage }}%">{{ log.cpu_usage }}</div>
+          </div>
+        </td>
+        <td>
+          <div class="progress" style="height:16px;width:80px">
+            <div class="progress-bar {% if log.memory_usage >= 90 %}bg-danger{% elif log.memory_usage >= 70 %}bg-warning{% else %}bg-success{% endif %}"
+                 style="width:{{ log.memory_usage }}%">{{ log.memory_usage }}</div>
+          </div>
+        </td>
+        <td>
+          {% with badge=log.status_badge %}
+          <span class="badge bg-{{ badge.0 }}">{{ badge.1 }}</span>
+          {% endwith %}
+        </td>
+        <td class="text-secondary small">{{ log.memo|truncatechars:30 }}</td>
+        <td class="text-secondary small">{{ log.logged_at|date:"Y-m-d H:i" }}</td>
+        <td>
+          <a href="{% url 'log_update' log.pk %}" class="btn btn-outline-secondary btn-sm py-0">수정</a>
+          <a href="{% url 'log_delete' log.pk %}" class="btn btn-outline-danger btn-sm py-0">삭제</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="text-center text-secondary py-4">로그가 없습니다.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="text-secondary small mt-2">총 {{ logs|length }}건</div>
+</div>
+{% endblock %}
